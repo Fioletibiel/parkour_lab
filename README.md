@@ -31,6 +31,20 @@ The **2026-11-26** native OpenSim-to-MuJoCo muscle-path baseline ran on the publ
 
 This study's `SCREEN_VALID_MEASURED` outcome refers **only to coverage and soundness of the measurements**. Stage-2 fitted muscle-path accuracy, stage-3 muscle forces, tendon elasticity, dynamic sit-to-stand and clinical safety were **not** validated. See the [frozen D4B2-P1a protocol](lab/D4B2_MUSCLE_PATH_SCREEN_PROTOCOL_2026-11-26.md). Detailed interpretation and follow-up are maintained in the private research repository.
 
+## D4B2-P1b — stage2 fitting measured on original 2023 model
+
+The original-public-source P1b fitted-path comparison **succeeded as a valid native measurement** on GitHub Actions [45849784493](https://github.com/Fioletibiel/parkour_lab/actions/runs/45849784493). The exact same 2023 OpenSim model, 80 muscle paths, four core states and two >120° states were compared against transient converted stage1 and stage2 MuJoCo files from one pinned conversion. Sixteen source-free tests passed.
+
+| Absolute path or knee/hip arm error | Original stage1 | After stage2 fitting |
+| --- | ---: | ---: |
+| Core worst path length error | 203.96 mm | **8.04 mm** |
+| Core overall path length RMS | 20.96 mm | **1.03 mm** |
+| Core worst scored arm pair RMS | 57.82 mm | **9.00 mm** |
+| >120° worst path length error | 9.44 mm | **9.44 mm** |
+| >120° worst scored arm pair RMS | 14.87 mm | **14.87 mm** |
+
+This shows strong improvement in the four core poses but **virtually no improvement in 2023-specific high knee flexion**. `SCREEN_VALID_MEASURED` only certifies a valid experiment and its observed errors; **muscle-path accuracy PASS, muscle forces, tendon dynamics, sit-to-stand and clinical safety are not established**. Protocol: [D4B2-P1b](lab/D4B2_P1B_STAGE2_PROTOCOL_2026-11-26.md).
+
 ## Original source-free synthetic engine experiments
 
 The following rules describe the legacy **synthetic-only** jobs, not the separate D4B1 public-source native workflow above. All results require review before use in private research.
