@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - experiment/d4b3-static-muscle-force-20261128
+      - main
     paths:
       - lab/d4b3_static_muscle_force.py
       - lab/D4B3_STATIC_MUSCLE_FORCE_PROTOCOL_2026-11-28.md
