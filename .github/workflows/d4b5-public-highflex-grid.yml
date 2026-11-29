@@ -92,17 +92,24 @@ jobs:
               if source.is_file() and not (local / source.name).exists():
                   copy2(source, local / source.name)
                   copied+=1
-          print("D4B2_PUBLIC_TRANSIENT_GEOMETRY_COMBINED",copied)
+          print("D4B5_PUBLIC_TRANSIENT_GEOMETRY_COMBINED",copied)
           PY
 
       - name: Compare original public 2023 12-state highflex grid before and after stage2
         env:
           PUBLIC_OPEN_MODEL_SOURCE_ROOT: ${{ github.workspace }}/vendor/original_open_models
         run: |
-          python -B -m lab.d4b5_highflex_knee_hip_grid
+          set +e
+          python -B -m lab.d4b5_highflex_knee_hip_grid > "$RUNNER_TEMP/d4b5_raw.log" 2>&1
+          rc=$?
+          set -e
+          grep -E '^D4B5_GRID_(AGGREGATE|FINAL) ' "$RUNNER_TEMP/d4b5_raw.log" || true
+          rm -f -- "$RUNNER_TEMP/d4b5_raw.log"
+          exit "$rc"
 
       - name: Remove transient original sources and converted assets
         if: always()
         run: |
           rm -rf -- vendor/original_open_models vendor/public_converter
-          echo "D4B2_PUBLIC_TEMP_SOURCES_REMOVED no_models_uploaded=true"
+          rm -f -- "$RUNNER_TEMP/d4b5_raw.log"
+          echo "D4B5_PUBLIC_TEMP_SOURCES_REMOVED no_models_uploaded=true"
