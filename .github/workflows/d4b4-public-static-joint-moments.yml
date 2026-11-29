@@ -100,7 +100,7 @@ jobs:
           # Prevent verbose C++ converter and original-source diagnostics from
           # appearing in public logs. Print whitelisted aggregate output only.
           set +e
-          python -B -m lab.d4b3_static_muscle_force > "$RUNNER_TEMP/d4b4_raw.log" 2>&1
+          python -B -m lab.d4b4_static_joint_moments > "$RUNNER_TEMP/d4b4_raw.log" 2>&1
           rc=$?
           set -e
           grep -E '^D4B4_TORQUE_(AGGREGATE|FINAL) ' "$RUNNER_TEMP/d4b4_raw.log" || true
