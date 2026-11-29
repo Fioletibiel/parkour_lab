@@ -72,7 +72,7 @@ jobs:
       - name: Eleven source-free torque regression tests and compile check
         run: |
           python -m py_compile lab/d4b4_static_joint_moments.py
-          python -m unittest discover -s tests -p 'test_d4b3_static_muscle_force.py' -v
+          python -m unittest discover -s tests -p 'test_d4b4_static_joint_moments.py' -v
 
       - name: Assemble transient already-public Rajagopal geometry
         run: |
