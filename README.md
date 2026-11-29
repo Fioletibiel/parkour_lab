@@ -45,6 +45,19 @@ The original-public-source P1b fitted-path comparison **succeeded as a valid nat
 
 This shows strong improvement in the four core poses but **virtually no improvement in 2023-specific high knee flexion**. `SCREEN_VALID_MEASURED` only certifies a valid experiment and its observed errors; **muscle-path accuracy PASS, muscle forces, tendon dynamics, sit-to-stand and clinical safety are not established**. Protocol: [D4B2-P1b](lab/D4B2_P1B_STAGE2_PROTOCOL_2026-11-26.md).
 
+## D4B3 — original-source fitted muscle force comparison (2026-11-28)
+
+The full three-stage public-source 2023 OpenSim→MuJoCo conversion ran on free standard GitHub Actions [46187833112](https://github.com/Fioletibiel/parkour_lab/actions/runs/46187833112). Ten source-free tests passed; the **80** original muscles were measured at **four** core knee/hip poses plus **two** high-flexion poses and activations **0, .25, .5, 1**. All **1,920** source/native static-muscle-force sample pairs were finite and usable, and there were **zero** failed original muscle equilibrium solves (with valid clamped fiber equilibrium retained). Native solver constraints and source coordinates passed residual checks.
+
+| RMS error as % of each original muscle's maximum isometric force | Core 4 poses | 2023 >120° 2 poses |
+| --- | ---: | ---: |
+| Passive, a=0 | 1.55% | 1.47% |
+| Activation a=0.25 | 2.05% | 1.86% |
+| Activation a=0.5 | 2.33% | 2.29% |
+| Full, a=1 | 2.29% | 2.45% |
+
+The largest individual force error was **7.24% original Fmax**. These measurements establish **valid static force screening**, NOT a predeclared muscle-force accuracy PASS or physical therapy performance. Since the earlier stage2 muscle-path study still found **~14.87 mm worst knee/hip moment-arm RMS** in high flexion, matching force alone cannot establish matching generated joint torque. The next comparison must directly measure both signed net \(\Sigma F_i r_i\) and absolute contribution errors across knee and hip joints. No dynamic sit-to-stand, neurological impairment model, wearer or clinical safety claim is made. Frozen protocol: [D4B3 static force](lab/D4B3_STATIC_MUSCLE_FORCE_PROTOCOL_2026-11-28.md).
+
 ## Original source-free synthetic engine experiments
 
 The following rules describe the legacy **synthetic-only** jobs, not the separate D4B1 public-source native workflow above. All results require review before use in private research.
