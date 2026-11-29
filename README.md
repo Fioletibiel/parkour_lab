@@ -58,6 +58,27 @@ The full three-stage public-source 2023 OpenSim→MuJoCo conversion ran on free 
 
 The largest individual force error was **7.24% original Fmax**. These measurements establish **valid static force screening**, NOT a predeclared muscle-force accuracy PASS or physical therapy performance. Since the earlier stage2 muscle-path study still found **~14.87 mm worst knee/hip moment-arm RMS** in high flexion, matching force alone cannot establish matching generated joint torque. The next comparison must directly measure both signed net \(\Sigma F_i r_i\) and absolute contribution errors across knee and hip joints. No dynamic sit-to-stand, neurological impairment model, wearer or clinical safety claim is made. Frozen protocol: [D4B3 static force](lab/D4B3_STATIC_MUSCLE_FORCE_PROTOCOL_2026-11-28.md).
 
+## D4B4 + D4B5 — original 2023 high-flexion joint-torque fidelity problem
+
+Actual public source-native Actions runs [D4B4](https://github.com/Fioletibiel/parkour_lab/actions/runs/46241641894) and [D4B5](https://github.com/Fioletibiel/parkour_lab/actions/runs/46244162880) both completed successfully on 2026-11-29. They were performed on the pinned official public RajagopalLaiUhlrich2023 model, not patient data.
+
+**D4B4:** Full fitted stage3 OpenSim-versus-MuJoCo muscle-derived joint-moment comparison across 80 source muscles, four bilateral knee/hip joints, four core states plus two >120° states and activations 0, .25, .5, 1. Its algebraic geometry/FD and source/native constraint checks passed, but at full *synthetic simultaneous* activation the **RMS signed-net knee-moment errors** were substantial:
+
+| Knee/hip joint, signed net error RMS at a=1 | Four core poses | Two 2023 >120° knee poses |
+| --- | ---: | ---: |
+| Right knee | 22.16 Nm | **129.49 Nm** |
+| Left knee | 24.39 Nm | **130.01 Nm** |
+| Right hip | 6.86 Nm | 3.27 Nm |
+| Left hip | 7.88 Nm | 3.32 Nm |
+
+This compares **muscle-generated moments only** (summed tendon force×moment arm), not required assistive motor torque or physical sit-to-stand dynamics. **A measurement-valid D4B4 outcome does not mean moment accuracy PASS.** Audit correction: the original CI workflow accidentally selected the previous D4B3 unit-test module despite a D4B4 label; the main workflow selector was fixed at commit `0cdc2884bee804e07cbd08cd139ce1940af85391` and the actual D4B4 eleven regression tests are being reverified. The original source-native numerical outcome remains independently recorded.
+
+**D4B5:** Twelve *new* bilateral knee bends ~111.7–137.5° at three hip angles ~48.7°, 68.8°, 88.8°, comparing all 80 original-source muscle paths before/after stage2 fitting. **Worst fitted absolute path length discrepancy remained ~10.27 mm** and **worst fitted knee/hip arm pair RMS ~13.92 mm** across each hip row, virtually unchanged by stage2 optimization. Do not equate small average errors with reliable highflex knee geometry.
+
+**Next study:** [D4B6 draft PR](https://github.com/Fioletibiel/parkour_lab/pull/7) algebraically separates signed net torque error from **muscle force differences** versus **muscle moment arm differences**, reusing the D4B4 original sample set, with strict baseline replay and no claims of clinical/assistive feasibility. All original/converted model assets are transient; no private Parkour repository checkout or patient data.
+
+**GO/NO-GO:** Original-source kinematic and static-force measurements are successful, but fitted highflex muscle arms and knee moments are **not sufficiently validated to design wearable motor assistance**. Dynamic sit-to-stand, foot/seat contact transitions, balance and clinical safety remain NO-GO.
+
 ## Original source-free synthetic engine experiments
 
 The following rules describe the legacy **synthetic-only** jobs, not the separate D4B1 public-source native workflow above. All results require review before use in private research.
