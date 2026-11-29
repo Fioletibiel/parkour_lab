@@ -68,7 +68,7 @@ def summarize_attribution(src_force,native_force,src_arm,native_arm,
     rs=np.asarray(src_arm,dtype=float)
     rm=np.asarray(native_arm,dtype=float)
     if not (sf.shape[0] == 4 and sf.shape[-1] == 80
-            and nf.shape == sf and rs.shape == (sf.shape[1],80,4)
+            and nf.shape == sf.shape and rs.shape == (sf.shape[1],80,4)
             and rm.shape == rs):
         raise ValueError("INCOMPLETE_FORCE_MOMENT_TENSOR")
     delta_force = np.einsum("apm,pmj->apj",nf-sf,rs)
