@@ -1,0 +1,31 @@
+# D4B4 — preregistration: muscle-derived static joint torque, original 2023 OpenSim versus fitted stage3 MuJoCo
+
+**Frozen before any original-source D4B4 execution on 2026-11-29.** This is a joint-torque **screen** built on P0 anatomical kinematics, P1b stage2 paths and D4B3 stage3 static force results. Neither a torque-accuracy GO nor a clinical/orthosis design approval.
+
+## Research question / why
+
+D4B3 completed on public Actions run **46187833112** with all 1920 force samples usable; RMS force errors ~1.5–2.5% of original Fmax. But D4B2-P1b found high-flexion **14.87 mm worst scored knee/hip muscle moment arm RMS** despite fitted paths. Muscle-generated joint moment is \(\tau(q,a)=\sum_i F_i(q,a) [-\partial L_i(q)/\partial q]\). Is the fitted stage3 model able to reproduce the **net signed joint torques and the absolute muscle torque contributions**, even where isolated force errors appear small? Cancellation of agonists and antagonists can hide serious torque errors; report BOTH.
+
+## Scope, frozen input and method
+
+- Original public RajagopalLaiUhlrich2023 (verified Git blob `d296dff62a1340a895dfe3a9ae8be03895b2e9f1`) from `opensim-org/opensim-models@d9b05d470b1a481c222372c85b75772faf8f7792`, official **80 source muscles** and mass 75.337 kg; source runtime 22 bodies, 22 joints, 39 coordinates.
+- Public pinned `wafisharif/osim2mujoco@8c4d97e96f43c0d1676b8d58b0cff95af72a0f0f`, full original stage3 `--steps 1 2 3` conversion, OpenSim 4.6, MuJoCo 3.15.0, Python 3.12. All third-party original/converted model assets exist transiently during public standard Actions only; never commit, cache, artifact-upload or echo detailed source arrays, model names/individual-muscle results, credentials or patient files.
+- Frozen **4 core** source-native coordinate poses plus **2 2023-only >120° knee-flexion** poses, with independent bilateral `knee_angle_r, knee_angle_l, hip_flexion_r, hip_flexion_l`; other source coordinate defaults and enforced source couplers followed.
+- Same **four requested activation levels** for all 80 muscles at once: `0, .25, .5, 1`. Re-solve source OpenSim static muscle equilibrium at each source pose+activation; use **actual held activation** in the matching MuJoCo stage3 actuator, qvel=0, compare original `getTendonForce` vs native `-actuator_force`. This simultaneous activation grid is **synthetic/nonphysiological** and must not be interpreted as a human sit-to-stand control strategy.
+- Obtain *original source and native* 80-muscle-by-4-coordinate geometry-only moment arms **−dL/dq** by symmetric finite differences `h=1e−6 rad` and independently `10h=1e−5 rad`, after resolving each engine's couplers/equalities. Use matching muscle/coordinate names and signs, never mix OpenSim analytic `computeMomentArm` with numerical native moment arms on wrapped paths.
+- For each pose, joint coordinate and activation: compute source signed net torque `sum_i F_source[i]*r_source[i,q]` and native `sum_i F_native[i]*r_native[i,q]` [Nm]. Separately calculate sum of absolute individual-muscle torque *errors* `sum_i abs(F_native*r_native−F_source*r_source)` [Nm], which does not disappear when net torques cancel. Both quantities are **muscle-generated moments alone**, not inverse dynamics including gravity/inertia/contact.
+- Aggregate separately by core vs highflex cohort, by each coordinate and by activation. Report signed RMS and max abs net torque error [Nm], RMS normalized by original 75.337 kg [Nm/kg], RMS and maximum absolute contribution error [Nm], source/net torque magnitude, plus **sign-flip count** where `abs(source net tau) >=5 Nm` (diagnostic threshold only). Never print per muscle, path vectors, original code-derived parameters, or individual highflex pose state arrays.
+
+## Measurement validity gates (pre-frozen, NOT user safety thresholds)
+
+- Source original Git blob identity, source runtime topology and mass, exactly 80 source muscle names and exactly 80 named native tendon+muscle actuators, all 80 native activation state addresses unique/in range, source Fmax positive finite and valid minimal fiber length.
+- No missing, nonfinite or negative musculotendon lengths; all source/native force values finite, no NaN bypass. Source original QErr ≤1e−9 and native equality residual ≤1e−9 with nonzero **matching active equality rows at all base and h/10h perturbation states**; no silently inactive constraints.
+- Both source/native moment-arm FD h vs 10h self-consistency **≥99% of all 80×4×poses raw samples** using absolute derivative tolerance 1e−6 meters, exactly as P1b; invalid -> `TORQUE_SCREEN_INVALID_FD`.
+- OpenSim `equilibrateMuscles` must succeed at each pose/activation. Original tendon vs fiber-along-tendon residual ≤1e−6 × Fmax for *all* scored samples; non-equilibrium -> `TORQUE_SCREEN_INVALID_EQUILIBRIUM` (no misleading torque output). Minimum-fiber clamping alone is **not** invalid when equilibrium holds.
+- All 4 joint coordinates, **4** activations, **4+2** frozen poses and **80** muscles present; no narrowing coverage based on favorable muscle/errors. Missing results -> invalid. 4×4×4 core and 4×2×4 extension = **96** source/native joint torque comparison cells and 80×96 = **7680** muscle torque contributions per engine involved.
+- Status `TORQUE_SCREEN_VALID_MEASURED` only certifies a scientifically executable, internally consistent original-source comparison. **No absolute joint torque accuracy or therapeutic design PASS is predeclared**; large systematic errors are real results, not reasons to alter thresholds after observing.
+- After baseline publication, a separate highflex stress sweep may test additional preregistered states, but may not be pooled with or substituted for the frozen 4+2 P0/P1 cohorts.
+
+## Interpretation required
+
+Original and converted 2023 models are nominal generic biomechanics, not an individualized partially paralyzed/Parkinsonian subject. Synthetic all-muscle coactivation is a stress-test vector, not a physiological control prediction. Good static joint torque agreement cannot prove dynamic muscle velocity, elastic tendon reflex dynamics, realistic chair/feet contacts, assistive hardware torque, freezing of gait, balance or clinical benefit. No hardware/human GO.
