@@ -90,11 +90,11 @@ def fixed_top5_from_training(sf,nf,rs,rm):
         raise ValueError("INVALID_FROZEN_TRAINING_SHAPES")
     if any(not np.all(np.isfinite(v)) for v in (s,n,a,b)):
         raise ValueError("NONFINITE_SELECTION_TENSORS")
-    x=n[ACTIVATION_INDEX,:,:,None]*(b-a)[None,:,:,:]
+    x=n[ACTIVATION_INDEX,:,:,None]*(b-a)
     selection={}
     for joint in D4B7_REFERENCE:
         j=b4.COORDINATES.index(joint)
-        score=np.abs(x[:,:, :,j]).sum(axis=1)[0]  # 2-pose aggregate per 80 muscles
+        score=np.abs(x[:,:,j]).sum(axis=0)  # 2-pose aggregate per 80 muscles
         if not math.isfinite(float(np.sum(score))) or float(np.sum(score))<=0:
             raise ValueError("NO_SELECTION_GEOMETRY_SIGNAL")
         selected=np.argsort(-score,kind="stable")[:TOP_K]
