@@ -21,6 +21,7 @@ on:
     branches:
       - main
       - experiment/d4b6-knee-torque-error-attribution-20261129
+      - experiment/d4b7-geometry-concentration-20261130
     paths:
       - lab/d4b4_static_joint_moments.py
       - lab/d4b6_torque_error_attribution.py
