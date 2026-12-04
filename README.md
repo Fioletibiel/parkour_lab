@@ -75,7 +75,21 @@ This compares **muscle-generated moments only** (summed tendon force×moment arm
 
 **D4B5:** Twelve *new* bilateral knee bends ~111.7–137.5° at three hip angles ~48.7°, 68.8°, 88.8°, comparing all 80 original-source muscle paths before/after stage2 fitting. **Worst fitted absolute path length discrepancy remained ~10.27 mm** and **worst fitted knee/hip arm pair RMS ~13.92 mm** across each hip row, virtually unchanged by stage2 optimization. Do not equate small average errors with reliable highflex knee geometry.
 
-**Next study:** [D4B6 draft PR](https://github.com/Fioletibiel/parkour_lab/pull/7) algebraically separates signed net torque error from **muscle force differences** versus **muscle moment arm differences**, reusing the D4B4 original sample set, with strict baseline replay and no claims of clinical/assistive feasibility. All original/converted model assets are transient; no private Parkour repository checkout or patient data.
+### D4B6–D4B8: verified original-source highflex knee torque error attribution and frozen-five transfer
+
+All three source-native original OpenSim 2023 → fully stage3-fitted native MuJoCo measurements were verified in standard public GitHub Actions and merged into this laboratory main branch. All 80 muscles, source identity, static equilibrium, original knee/hip constraints and h/10h finite difference numerical consistency were checked. No private data or redistributed model files were used.
+
+| Real native experiment | Principal measured result | GitHub Actions |
+| --- | --- | --- |
+| D4B6: force vs geometry | At >120° knee bend, a=1: source/native signed net knee error RMS ~129.49 Nm R / 130.01 Nm L. **Geometric** contribution RMS ~130.82/130.86 Nm, versus **force-only** contribution RMS ~1.56/1.22 Nm. Original data reproduced; exact algebra identity checked. | [Run 46316138092](https://github.com/Fioletibiel/parkour_lab/actions/runs/46316138092) |
+| D4B7: five-muscle ranking on the two original source highflex poses | Selected top-five source muscle contributions cover ~**99.73%** of absolute knee geometry error in both knees. Substituting original source moment arms *only algebraically, in those same poses* reduces net error RMS to ~1.29 Nm R / 1.00 Nm L. | [Run 46362471132](https://github.com/Fioletibiel/parkour_lab/actions/runs/46362471132) |
+| D4B8: **12 other positions** with original top five unchanged | For 4 knee bends × 3 hip flexions, the same five selected ONLY on two earlier asymmetric poses still cover **99.7307%** of pooled absolute geometry error in each knee. Native/source net error RMS ~122.11 Nm; source-arm substitution algebraically yields ~1.94 Nm residual (**98.4%** reduction). 35/35 source-free tests passed. | [Run 47145093634](https://github.com/Fioletibiel/parkour_lab/actions/runs/47145093634) |
+
+**Scientific qualification:** D4B8 is held out from *five-muscle ranking selection* but **not certified held out from the upstream converter's stage2/3 fitting data**. Reference arm substitution is a diagnostic counterfactual, **not an implementation of a repaired native MuJoCo muscle path**. The high-flexion joint-torque mismatch remains real and uncorrected; no dynamic loaded sit-to-stand, neurological subject model, orthosis motor sizing or safety claim is established.
+
+**Next study in progress:** [D4B9 original path topology triage draft](https://github.com/Fioletibiel/parkour_lab/pull/10) examines source PathWrap / PathPoint and native tendon-route categories of these same five muscles without exposing names or anatomical arrays in public logs. Distinguish an original declared wrap from an actively engaged wrap and do not infer structural cause from correlation.
+
+
 
 **GO/NO-GO:** Original-source kinematic and static-force measurements are successful, but fitted highflex muscle arms and knee moments are **not sufficiently validated to design wearable motor assistance**. Dynamic sit-to-stand, foot/seat contact transitions, balance and clinical safety remain NO-GO.
 
