@@ -166,7 +166,7 @@ def setup_full_model(path, converted_xml):
     return context,aids,np.array(fmax)
 
 
-def measure_cohort(context,aids,fmax,knees,hips,cohort):
+def measure_cohort(context,aids,fmax,knees,hips,cohort,summarizer=None):
     import opensim
     import mujoco
     from osim2mujoco.checks import mujoco_compare as mc
@@ -274,7 +274,9 @@ def measure_cohort(context,aids,fmax,knees,hips,cohort):
                     raise ValueError("NEGATIVE_NATIVE_MUSCLE_FORCE")
                 mj_f[ai,p,mi]=val
     stage("aggregation")
-    result=summarize_torque(src_f,mj_f,src_ma,mj_ma,src_10,mj_10,cohort)
+    if summarizer is None:
+        summarizer=summarize_torque
+    result=summarizer(src_f,mj_f,src_ma,mj_ma,src_10,mj_10,cohort)
     result["source_qerr_max"]=qerr_max
     result["native_equality_residual_max"]=res_max
     result["active_native_equalities"]=n_active_eq
