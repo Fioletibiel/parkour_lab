@@ -1,0 +1,135 @@
+name: "D4B8 2023 Frozen Top5 Evaluation on 12 Knee Hip Poses"
+
+on:
+  push:
+    branches:
+      - experiment/d4b8-frozen-top5-holdout-20261203
+      - main
+    paths:
+      - lab/d4b4_static_joint_moments.py
+      - lab/d4b6_torque_error_attribution.py
+      - lab/D4B8_FROZEN_TOP5_HOLDOUT_PROTOCOL_2026-12-03.md
+      - lab/d4b7_geometry_concentration.py
+      - lab/d4b8_frozen_top5_holdout.py
+      - lab/d4b5_highflex_knee_hip_grid.py
+      - tests/test_d4b8_frozen_top5_holdout.py
+      - tests/test_d4b7_geometry_concentration.py
+      - tests/test_d4b4_static_joint_moments.py
+      - tests/test_d4b6_torque_error_attribution.py
+      - .github/workflows/d4b8-public-frozen-top5-holdout.yml
+  pull_request:
+    branches:
+      - main
+      - experiment/d4b6-knee-torque-error-attribution-20261129
+      - experiment/d4b7-geometry-concentration-20261130
+    paths:
+      - lab/d4b4_static_joint_moments.py
+      - lab/d4b6_torque_error_attribution.py
+      - lab/D4B8_FROZEN_TOP5_HOLDOUT_PROTOCOL_2026-12-03.md
+      - lab/d4b7_geometry_concentration.py
+      - lab/d4b8_frozen_top5_holdout.py
+      - lab/d4b5_highflex_knee_hip_grid.py
+      - tests/test_d4b8_frozen_top5_holdout.py
+      - tests/test_d4b7_geometry_concentration.py
+      - tests/test_d4b4_static_joint_moments.py
+      - tests/test_d4b6_torque_error_attribution.py
+      - .github/workflows/d4b8-public-frozen-top5-holdout.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-native-fitted-stage3-top5-evaluation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONWARNINGS: ignore
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout only public lab without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Transient original publicly published OpenSim models
+        uses: actions/checkout@v4
+        with:
+          repository: opensim-org/opensim-models
+          ref: d9b05d470b1a481c222372c85b75772faf8f7792
+          path: vendor/original_open_models
+          sparse-checkout: |
+            Models/Rajagopal
+            Geometry
+          persist-credentials: false
+
+      - name: Transient pinned public conversion code
+        uses: actions/checkout@v4
+        with:
+          repository: wafisharif/osim2mujoco
+          ref: 8c4d97e96f43c0d1676b8d58b0cff95af72a0f0f
+          path: vendor/public_converter
+          persist-credentials: false
+
+      - name: Install original native tools
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned OpenSim MuJoCo and converter
+        run: |
+          python -m pip install --only-binary=:all: 'opensim==4.6' 'mujoco==3.15.0' 'numpy==2.5.3'
+          python -m pip install ./vendor/public_converter
+          python -m pip check
+
+      - name: Thirty-five source-free torque, concentration and holdout checks
+        run: |
+          python -m py_compile lab/d4b4_static_joint_moments.py lab/d4b6_torque_error_attribution.py lab/d4b7_geometry_concentration.py lab/d4b8_frozen_top5_holdout.py
+          python -m unittest discover -s tests -p 'test_d4b4_static_joint_moments.py' -v
+          python -m unittest discover -s tests -p 'test_d4b6_torque_error_attribution.py' -v
+
+          python -m unittest discover -s tests -p 'test_d4b7_geometry_concentration.py' -v
+          python -m unittest discover -s tests -p 'test_d4b8_frozen_top5_holdout.py' -v
+
+      - name: Assemble transient already-public Rajagopal geometry
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copy2
+          root = Path("vendor/original_open_models")
+          shared = root / "Geometry"
+          local = root / "Models" / "Rajagopal" / "Geometry"
+          if not shared.is_dir() or not (root / "Models" / "Rajagopal").is_dir():
+              raise SystemExit("PUBLIC_ORIGINAL_GEOMETRY_MISSING")
+          local.mkdir(parents=True, exist_ok=True)
+          copied=0
+          for item in shared.iterdir():
+              if item.is_file() and not (local / item.name).exists():
+                  copy2(item,local/item.name)
+                  copied+=1
+          print("D4B8_PUBLIC_TRANSIENT_GEOMETRY_ASSEMBLED",copied)
+          PY
+
+      - name: Original pinned stage3 conversion and frozen top5 12-pose evaluation
+        env:
+          PUBLIC_OPEN_MODEL_SOURCE_ROOT: ${{ github.workspace }}/vendor/original_open_models
+        run: |
+          # Prevent verbose C++ converter and original-source diagnostics from
+          # appearing in public logs. Print whitelisted aggregate output only.
+          set +e
+          python -B -m lab.d4b8_frozen_top5_holdout > "$RUNNER_TEMP/d4b8_raw.log" 2>&1
+          rc=$?
+          set -e
+          grep -E '^D4B8_HOLDOUT_(AGGREGATE|FINAL) ' "$RUNNER_TEMP/d4b8_raw.log" || true
+          rm -f -- "$RUNNER_TEMP/d4b8_raw.log"
+          exit "$rc"
+
+      - name: Remove original sources, conversions and any local diagnostics
+        if: always()
+        run: |
+          rm -rf -- vendor/original_open_models vendor/public_converter
+          rm -f -- "$RUNNER_TEMP/d4b8_raw.log"
+          echo "D4B8_PUBLIC_SOURCE_AND_DERIVATIVES_REMOVED no_artifacts_uploaded=true"
