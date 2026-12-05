@@ -49,6 +49,22 @@ def stage(value):
     STAGE = value
 
 
+def runtime_muscle_names(context):
+    """Actual p1.setup_model tuple contains original OpenSim MuscleSet at slot 5.
+
+    Guard against treating context[0] (OpenSim Model) as an indexable tuple.
+    """
+    if not isinstance(context, tuple) or len(context)!=13:
+        raise ValueError("INVALID_SOURCE_NATIVE_CONTEXT_TUPLE")
+    muscles=context[5]
+    if muscles.getSize()!=EXPECTED_MUSCLES:
+        raise ValueError("ORIGINAL_NATIVE_MUSCLE_SET_SIZE_MISMATCH")
+    names=[muscles.get(i).getName() for i in range(EXPECTED_MUSCLES)]
+    if len(set(names))!=EXPECTED_MUSCLES or any(not x for x in names):
+        raise ValueError("ORIGINAL_NATIVE_MUSCLE_NAMES_MISMATCH")
+    return names
+
+
 def public_source_path_topology(xml_path, runtime_names):
     """Only original official-public source XML, checked 80:80 original order."""
     tree=ET.parse(xml_path)
@@ -223,8 +239,7 @@ def run():
 
     def instrument_setup(source_path,native_xml):
         context,aids,fmax=original_setup(source_path,native_xml)
-        srcmuscles=context[5]  # 13-tuple: OpenSim MuscleSet, not nested Model
-        names=[srcmuscles.get(i).getName() for i in range(EXPECTED_MUSCLES)]
+        names=runtime_muscle_names(context)
         stage("source_runtime_name_gate")
         features,totals=public_source_path_topology(source_path,names)
         state["features"]=features
