@@ -53,6 +53,22 @@ def xml_fixture():
 
 
 class TopologyTriageTests(unittest.TestCase):
+    def test_actual_context_tuple_uses_opensim_muscles_slot_five(self):
+        class FakeMuscleSet:
+            def getSize(self):
+                return 80
+            def get(self,i):
+                return SimpleNamespace(getName=lambda: f"original_public_m{i}")
+        context=[None]*13
+        context[0]=SimpleNamespace()  # OpenSim Model; intentionally not subscriptable
+        context[5]=FakeMuscleSet()
+        self.assertEqual(
+            m.runtime_muscle_names(tuple(context)),
+            [f"original_public_m{i}" for i in range(80)]
+        )
+        with self.assertRaises(ValueError):
+            m.runtime_muscle_names((None,)*6)
+
     def test_frozen_original_2023_topology_totals(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/"public.xml"
