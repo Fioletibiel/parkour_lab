@@ -223,7 +223,7 @@ def run():
 
     def instrument_setup(source_path,native_xml):
         context,aids,fmax=original_setup(source_path,native_xml)
-        srcmuscles=context[0][5]
+        srcmuscles=context[5]  # 13-tuple: OpenSim MuscleSet, not nested Model
         names=[srcmuscles.get(i).getName() for i in range(EXPECTED_MUSCLES)]
         stage("source_runtime_name_gate")
         features,totals=public_source_path_topology(source_path,names)
