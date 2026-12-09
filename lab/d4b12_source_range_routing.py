@@ -263,7 +263,7 @@ def run(extension=None):
                 selected_length_gate=length_ok,candidate_qualified=qualify(result,counts["edited_routes"],length_ok),
                 unselected_length_max_abs_delta_m=float(np.max(np.abs(var_l[1,:,rest]-base_l[1,:,rest]))))
             if extension is not None:
-                state["result"]["extension"]=extension(state,fixed,combined,base_static,variant,var_l,var_a,trial)
+                state["result"]["extension"]=extension(state,fixed,combined,base_static,variant,var_l,var_a,trial,setup)
         finally:
             trial.unlink(missing_ok=True)
         return r
