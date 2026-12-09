@@ -113,7 +113,7 @@ def replay_gate(r):
         if abs(row["actual_net_ablation_rms_Nm"]-51.524)>0.02 or abs(row["selected_reduction_fraction"]-.634966)>.001:
             raise ValueError("D4B12_NUMERIC_REPLAY")
 
-def extension(state,fixed,combined,base_static,base12,base_l,base_a,trial):
+def extension(state,fixed,combined,base_static,base12,base_l,base_a,trial,setup):
     global STAGE
     STAGE="d4b12_gate"
     replay_gate(state["result"])
@@ -178,7 +178,7 @@ def extension(state,fixed,combined,base_static,base12,base_l,base_a,trial):
     STAGE="residual_assessment"
     if edited:
         ET.ElementTree(final).write(trial,encoding="utf-8",xml_declaration=True)
-        c,aids,fmax=b4.setup_full_model(state["path"],trial)
+        c,aids,fmax=setup(state["path"],trial)
         if b9.runtime_muscle_names(c)!=state["names"]:
             raise ValueError("VARIANT_NAMES")
         lengths,arms,_=b11.measure(c)
