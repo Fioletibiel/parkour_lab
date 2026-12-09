@@ -1,0 +1,123 @@
+name: "D4B13 Residual Wrap Routing"
+
+on:
+  push:
+    branches:
+      - experiment/d4b13-residual-wrap-routing-20261209
+    paths:
+      - lab/d4b12_source_range_routing.py
+      - lab/d4b13_residual_wrap_routing.py
+      - tests/test_d4b13_residual_wrap_routing.py
+      - .github/workflows/d4b13-public-residual-wrap-routing.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-residual-wrap-routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONWARNINGS: ignore
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout only public lab without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Transient original publicly published OpenSim models
+        uses: actions/checkout@v4
+        with:
+          repository: opensim-org/opensim-models
+          ref: d9b05d470b1a481c222372c85b75772faf8f7792
+          path: vendor/original_open_models
+          sparse-checkout: |
+            Models/Rajagopal
+            Geometry
+          persist-credentials: false
+
+      - name: Transient pinned public conversion code
+        uses: actions/checkout@v4
+        with:
+          repository: wafisharif/osim2mujoco
+          ref: 8c4d97e96f43c0d1676b8d58b0cff95af72a0f0f
+          path: vendor/public_converter
+          persist-credentials: false
+
+      - name: Install original native tools
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned OpenSim MuJoCo and converter
+        run: |
+          python -m pip install --only-binary=:all: 'opensim==4.6' 'mujoco==3.15.0' 'numpy==2.5.3'
+          python -m pip install ./vendor/public_converter
+          python -m pip check
+
+      - name: Baseline and ablation source-free checks
+        run: |
+          python -m py_compile lab/d4b4_static_joint_moments.py lab/d4b6_torque_error_attribution.py lab/d4b7_geometry_concentration.py lab/d4b8_frozen_top5_holdout.py lab/d4b9_top5_path_topology.py
+          python -m unittest discover -s tests -p 'test_d4b4_static_joint_moments.py' -v
+          python -m unittest discover -s tests -p 'test_d4b6_torque_error_attribution.py' -v
+
+          python -m unittest discover -s tests -p 'test_d4b7_geometry_concentration.py' -v
+          python -m unittest discover -s tests -p 'test_d4b8_frozen_top5_holdout.py' -v
+          python -m unittest discover -s tests -p 'test_d4b9_top5_path_topology.py' -v
+
+          python -m py_compile lab/d4b10_wrap_ablation.py
+          python -m unittest discover -s tests -p 'test_d4b10_wrap_ablation.py' -v
+
+          python -m py_compile lab/d4b11_paired_wrap_sensitivity.py
+          python -m unittest discover -s tests -p 'test_d4b11_paired_wrap_sensitivity.py' -v
+
+          python -m py_compile lab/d4b12_source_range_routing.py
+          python -m unittest discover -s tests -p 'test_d4b12_source_range_routing.py' -v
+
+          python -m py_compile lab/d4b13_residual_wrap_routing.py
+          python -m unittest discover -s tests -p 'test_d4b13_residual_wrap_routing.py' -v
+
+      - name: Assemble transient already-public Rajagopal geometry
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copy2
+          root = Path("vendor/original_open_models")
+          shared = root / "Geometry"
+          local = root / "Models" / "Rajagopal" / "Geometry"
+          if not shared.is_dir() or not (root / "Models" / "Rajagopal").is_dir():
+              raise SystemExit("PUBLIC_ORIGINAL_GEOMETRY_MISSING")
+          local.mkdir(parents=True, exist_ok=True)
+          copied=0
+          for item in shared.iterdir():
+              if item.is_file() and not (local / item.name).exists():
+                  copy2(item,local/item.name)
+                  copied+=1
+          print("D4B9_PUBLIC_TRANSIENT_GEOMETRY_ASSEMBLED",copied)
+          PY
+
+      - name: Original pinned stage3 conversion, D4B12 replay and residual wrap routing
+        env:
+          PUBLIC_OPEN_MODEL_SOURCE_ROOT: ${{ github.workspace }}/vendor/original_open_models
+        run: |
+          # Prevent verbose C++ converter and original-source diagnostics from
+          # appearing in public logs. Print whitelisted aggregate output only.
+          set +e
+          python -B -m lab.d4b13_residual_wrap_routing > "$RUNNER_TEMP/d4b13_raw.log" 2>&1
+          rc=$?
+          set -e
+          grep -E '^D4B13_ROUTING_(AGGREGATE|FINAL) ' "$RUNNER_TEMP/d4b13_raw.log" || true
+          rm -f -- "$RUNNER_TEMP/d4b13_raw.log"
+          exit "$rc"
+
+      - name: Remove original sources, conversions and any local diagnostics
+        if: always()
+        run: |
+          rm -rf -- vendor/original_open_models vendor/public_converter
+          rm -f -- "$RUNNER_TEMP/d4b13_raw.log"
+          echo "D4B9_PUBLIC_SOURCE_AND_DERIVATIVES_REMOVED no_artifacts_uploaded=true"
