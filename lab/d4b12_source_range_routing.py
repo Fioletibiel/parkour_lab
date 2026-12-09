@@ -155,7 +155,7 @@ def qualify(result,edited,length_ok):
     hip=all(joints[k]["actual_net_ablation_rms_Nm"]<=1.1*joints[k]["actual_net_baseline_rms_Nm"]+1 for k in ("hip_flexion_r","hip_flexion_l"))
     return bool(edited and length_ok and knee and hip and result["bilateral_selected_reduction_at_least_half"])
 
-def run():
+def run(extension=None):
     global STAGE
     setup=b4.setup_full_model
     choose=b8.fixed_top5_from_training
@@ -262,6 +262,8 @@ def run():
             state["result"]=dict(counts=counts,unsupported=unsupported,comparison=result,selected_length_rms=lengths,
                 selected_length_gate=length_ok,candidate_qualified=qualify(result,counts["edited_routes"],length_ok),
                 unselected_length_max_abs_delta_m=float(np.max(np.abs(var_l[1,:,rest]-base_l[1,:,rest]))))
+            if extension is not None:
+                state["result"]["extension"]=extension(state,fixed,combined,base_static,variant,var_l,var_a,trial)
         finally:
             trial.unlink(missing_ok=True)
         return r
