@@ -202,7 +202,8 @@ def observer(state,fixed,combined,final,trial,replay):
                 raise ValueError("FRESH_MUSCLE_NAMES")
             knees=[(p["knee_angle_r"],p["knee_angle_l"]) for p in poses]
             hips=[(p["hip_flexion_r"],p["hip_flexion_l"]) for p in poses]
-            fk=b4.p0.verify_one_cohort(ctx[0],xml,knees,hips,"fresh_21")
+            import opensim
+            fk=b4.p0.verify_one_cohort(opensim.Model(str(state['path'])),xml,knees,hips,"fresh_21")
             if fk["classification"]!="PASS":
                 raise ValueError("FRESH_FK_GATE")
             l,a,a10,timing=measure(ctx,poses)
