@@ -113,7 +113,7 @@ def replay_gate(r):
         if abs(row["actual_net_ablation_rms_Nm"]-51.524)>0.02 or abs(row["selected_reduction_fraction"]-.634966)>.001:
             raise ValueError("D4B12_NUMERIC_REPLAY")
 
-def extension(state,fixed,combined,base_static,base12,base_l,base_a,trial,setup):
+def extension(state,fixed,combined,base_static,base12,base_l,base_a,trial,setup,observer=None):
     global STAGE
     STAGE="d4b12_gate"
     replay_gate(state["result"])
@@ -203,12 +203,15 @@ def extension(state,fixed,combined,base_static,base12,base_l,base_a,trial,setup)
         length[k]={"d4b12_rms_m":old,"d4b13_rms_m":new}
     length_ok=all(x["d4b13_rms_m"]<=x["d4b12_rms_m"]+TOL for x in length.values())
     qualified=b12.qualify(incremental,edited,length_ok)
-    return dict(counts=counts,unsupported=unsupported,incremental=incremental,total_vs_original=total,
+    result=dict(counts=counts,unsupported=unsupported,incremental=incremental,total_vs_original=total,
                 length_rms=length,length_gate=length_ok,qualified=qualified,
                 candidate_class=("QUALIFIED_LOSSY_APPROXIMATION" if counts["lossy_edits"] else "QUALIFIED_COMPLETE_EDITS") if qualified else "NO_QUALIFIED_CANDIDATE",
                 unedited_76_or_more_length_max_abs_delta_m=invariant_l,
                 unedited_76_or_more_arm_max_abs_delta_m=invariant_a,
                 d4b12_replayed=True)
+    if observer is not None:
+        result['fresh_state_comparison']=observer(state,fixed,combined,final,trial,result)
+    return result
 
 def main():
     try:
