@@ -1,0 +1,90 @@
+name: OSN02 Native OpenSim Static Contract
+
+on:
+  push:
+    branches:
+      - experiment/osn02-chain-20261215
+    paths:
+      - lab/osn02_chain.py
+      - tests/test_osn01_native_static.py
+      - .github/workflows/osn02-chain.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONWARNINGS: ignore
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch transient pinned public source
+        uses: actions/checkout@v4
+        with:
+          repository: opensim-org/opensim-models
+          ref: d9b05d470b1a481c222372c85b75772faf8f7792
+          path: vendor/original_open_models
+          sparse-checkout: |
+            Models/Rajagopal
+            Geometry
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned native OpenSim only
+        run: |
+          python -m pip install --only-binary=:all: 'opensim==4.6' 'numpy==2.5.3'
+          python -m pip check
+
+      - name: Synthetic unit tests
+        run: |
+          python -m py_compile lab/osn02_chain.py
+          python -c 'import numpy as n; from lab.osn02_chain import chain; n.testing.assert_allclose(chain(n.array([[2.]]),n.array([[-3.]]),n.array([[4.]])),[[-10.]])'
+          python -m unittest discover -s tests -p 'test_osn01_native_static.py' -v
+
+      - name: Assemble transient already-public geometry
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copy2
+          root = Path("vendor/original_open_models")
+          shared = root / "Geometry"
+          local = root / "Models" / "Rajagopal" / "Geometry"
+          if not shared.is_dir() or not (root / "Models" / "Rajagopal").is_dir():
+              raise SystemExit("PUBLIC_ORIGINAL_GEOMETRY_MISSING")
+          local.mkdir(parents=True, exist_ok=True)
+          for item in shared.iterdir():
+              if item.is_file() and not (local / item.name).exists():
+                  copy2(item,local/item.name)
+          print("OSN02_TRANSIENT_GEOMETRY_READY")
+          PY
+
+      - name: Source-only static measurement
+        env:
+          PUBLIC_OPEN_MODEL_SOURCE_ROOT: ${{ github.workspace }}/vendor/original_open_models
+        run: |
+          set +e
+          python -B -m lab.osn02_chain > "$RUNNER_TEMP/osn02_raw.log" 2>&1
+          rc=$?
+          set -e
+          grep -E '^OSN02_(AGGREGATE|FINAL) ' "$RUNNER_TEMP/osn02_raw.log" || true
+          rm -f -- "$RUNNER_TEMP/osn02_raw.log"
+          exit "$rc"
+
+      - name: Remove transient sources and logs
+        if: always()
+        run: |
+          rm -rf -- vendor/original_open_models
+          rm -f -- "$RUNNER_TEMP/osn02_raw.log"
+          echo "OSN02_PUBLIC_SOURCE_REMOVED no_artifacts_uploaded=true"
