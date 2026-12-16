@@ -193,7 +193,12 @@ def main():
         print("OSN03_FINAL",out["status"],"no_dynamic_go")
         return 0
     except Exception as exc:
-        print("OSN03_FINAL",json.dumps(dict(status="ERROR",stage=STAGE,error_type=type(exc).__name__)))
+        allowed={"NONFINITE_OR_SHAPE","FRAME_ROTATION","PROJECTION_SHAPE","PROJECTION_DOMAIN","BALANCE_SHAPE",
+                 "EMPTY_POINT_FORCE_PATH","EMPTY_FRAME_PATH","STATION_TRANSFORM_MISMATCH","UNIT_TENSION_BALANCE",
+                 "METRIC_SHAPE","OSN02_REPLAY_MISSING","OSN02_REPLAY_FAIL","VERSION","SOURCE_IDENTITY","NON_FIXED_DECLARED_PATH",
+                 "COUPLED_FD_CONVERGENCE","OSN01_API_REPLAY","REALIZED_STATE_CONTRACT","PATH_LENGTH","SOURCE_RANGE","LOCKED_COORD"}
+        reason=str(exc) if str(exc) in allowed else "UNCLASSIFIED"
+        print("OSN03_FINAL",json.dumps(dict(status="ERROR",stage=STAGE,error_type=type(exc).__name__,reason=reason)))
         return 1
 if __name__=="__main__":
     sys.exit(main())
