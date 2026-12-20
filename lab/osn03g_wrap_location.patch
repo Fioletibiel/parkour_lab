@@ -1,0 +1,11 @@
+diff --git a/OpenSim/Simulation/Wrap/PathWrapPoint.cpp b/OpenSim/Simulation/Wrap/PathWrapPoint.cpp
+--- a/OpenSim/Simulation/Wrap/PathWrapPoint.cpp
++++ b/OpenSim/Simulation/Wrap/PathWrapPoint.cpp
+@@ -80,6 +80,7 @@
+ void OpenSim::PathWrapPoint::setLocation(const SimTK::State& s, const SimTK::Vec3& loc) const
+ {
+     updCacheVariableValue(s, _location) = loc;
+     markCacheVariableValid(s, _location);
++    markCacheVariableInvalid(s, "location");
+ }
+ 
