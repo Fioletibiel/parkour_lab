@@ -38,7 +38,7 @@ static const std::array<std::array<double,4>,12> poses = {{
 static void require(bool ok,const char* why) {
     if(!ok) throw std::runtime_error(why);
 }
-static double finite(double z) {
+static double checkedFiniteValue(double z) {
     require(std::isfinite(z),"NONFINITE");return z;
 }
 static void hash_text(uint64_t& h,const std::string& text) {
@@ -63,7 +63,7 @@ static Measure scan(const GeometryPath& path,const State& s) {
         const auto& f=p.getParentFrame();
         const Vec3 w=p.getLocationInGround(s);
         const Vec3 d=f.getTransformInGround(s)*p.getLocation(s);
-        const double err=finite((w-d).norm());
+        const double err=checkedFiniteValue((w-d).norm());
         hash_text(out.topology,p.getConcreteClassName());
         hash_text(out.topology,p.getName());
         hash_text(out.topology,f.getAbsolutePathString());
@@ -73,7 +73,7 @@ static Measure scan(const GeometryPath& path,const State& s) {
             const auto* wo=wrap->getWrapObject();
             require(wo!=nullptr,"WRAP_OBJECT_MISSING");
             hash_text(out.topology,wo->getName());
-            obj.push_back(wo);arcs.push_back(finite(wrap->getWrapLength(s)));
+            obj.push_back(wo);arcs.push_back(checkedFiniteValue(wrap->getWrapLength(s)));
         } else {
             out.ordinaryover+=err>tol;out.ordinarymax=std::max(out.ordinarymax,err);
             obj.push_back(nullptr);arcs.push_back(0);
@@ -86,12 +86,12 @@ static Measure scan(const GeometryPath& path,const State& s) {
             used[j]=used[j-1]=true;
             out.raw+=arcs[j];out.direct+=arcs[j];++out.pairs;
         } else {
-            out.raw+=finite((raw[j]-raw[j-1]).norm());
-            out.direct+=finite((direct[j]-direct[j-1]).norm());
+            out.raw+=checkedFiniteValue((raw[j]-raw[j-1]).norm());
+            out.direct+=checkedFiniteValue((direct[j]-direct[j-1]).norm());
         }
     }
     require(out.wraps==2*out.pairs,"UNPAIRED_WRAP");
-    out.report=finite(path.getLength(s));
+    out.report=checkedFiniteValue(path.getLength(s));
     require(out.report>0 && out.raw>0 && out.direct>0,"INVALID_LENGTH");
     return out;
 }
@@ -109,9 +109,9 @@ static std::array<double,2> isolated() {
     const Vec3 old=p->getLocationInGround(s);
     require((old-Vec3(.1,.2,.3)).norm()<1e-10,"ISOLATED_INITIAL");
     p->setLocation(s,Vec3(.11,.2,.3));
-    const double gap=finite((p->getLocationInGround(s)-p->getLocation(s)).norm());
+    const double gap=checkedFiniteValue((p->getLocationInGround(s)-p->getLocation(s)).norm());
     p->markCacheVariableInvalid(s,"location"); // isolated control only
-    const double post=finite((p->getLocationInGround(s)-p->getLocation(s)).norm());
+    const double post=checkedFiniteValue((p->getLocationInGround(s)-p->getLocation(s)).norm());
     require((p->getLocation(s)-Vec3(.11,.2,.3)).norm()<1e-10,"ISOLATED_STATION");
     return {gap,post};
 }
@@ -170,7 +170,7 @@ static double assign(Model& model,State& s,const std::array<double,4>& q) {
             if(!ready){++it;continue;}
             SimTK::Vector v(ind.getSize(),0.);
             for(int j=0;j<ind.getSize();++j)v[j]=values.at(ind[j]);
-            values.at(c.getDependentCoordinateName())=finite(c.getFunction().calcValue(v));
+            values.at(c.getDependentCoordinateName())=checkedFiniteValue(c.getFunction().calcValue(v));
             deps.erase(c.getDependentCoordinateName());
             it=pending.erase(it);progressed=true;
         }
@@ -186,10 +186,10 @@ static double assign(Model& model,State& s,const std::array<double,4>& q) {
     double maxerr=0;
     for(int i=0;i<cs.getSize();++i) {
         const auto& c=cs.get(i);
-        maxerr=std::max({maxerr,finite(std::abs(c.getValue(s)-values.at(c.getName()))),finite(std::abs(c.getSpeedValue(s)))});
+        maxerr=std::max({maxerr,checkedFiniteValue(std::abs(c.getValue(s)-values.at(c.getName()))),checkedFiniteValue(std::abs(c.getSpeedValue(s)))});
     }
     const auto& err=s.getQErr();
-    for(int i=0;i<err.size();++i)maxerr=std::max(maxerr,finite(std::abs(err[i])));
+    for(int i=0;i<err.size();++i)maxerr=std::max(maxerr,checkedFiniteValue(std::abs(err[i])));
     require(maxerr<=1e-9,"REALIZED_STATE_CONTRACT");
     return maxerr;
 }
