@@ -105,5 +105,5 @@ if __name__=="__main__":
         if out["status"]!="STATIC_VW_QUALIFIED":
             raise SystemExit(1)
     except Exception as e:
-        print("OSN03G2_FINAL ERROR type="+type(e).__name__)
+        print("OSN03G2_FINAL ERROR type="+type(e).__name__+" detail="+str(e))
         raise SystemExit(1)
