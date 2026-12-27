@@ -223,7 +223,7 @@ static std::pair<double,double> fixture(bool moving) {
     if(moving) {
         auto* p=new MovingPathPoint();p->setName("anchor");p->setParentFrame(m.getGround());
         p->setXCoordinate(coord);p->setYCoordinate(coord);p->setZCoordinate(coord);
-        p->set_x_location(new Constant(.1));p->set_y_location(new LinearFunction(.03,.2));p->set_z_location(new Constant(0));
+        p->set_x_location(Constant(.1));p->set_y_location(LinearFunction(.03,.2));p->set_z_location(Constant(0));
         act->updGeometryPath().updPathPointSet().adoptAndAppend(p);
     } else act->addNewPathPoint("anchor",m.getGround(),Vec3(.1,.2,0));
     act->addNewPathPoint("tip",*body,Vec3(.1,0,0));
