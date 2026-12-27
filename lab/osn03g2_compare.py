@@ -100,7 +100,7 @@ if __name__=="__main__":
         g1b,g1p=map(lambda x:one_json(x,"OSN03G_AGGREGATE "),sys.argv[1:3])
         cb,cp=map(lambda x:one_json(x,"OSN03G2_CPP "),sys.argv[3:5])
         rb,rp=read_rows(sys.argv[5]),read_rows(sys.argv[6])
-        out=assess(g1b,g1p,rb,rp,one_json(sys.argv[7],"OSN03G2_CPP "),one_json(sys.argv[8],"OSN03G2_CPP "))
+        out=assess(g1b,g1p,rb,rp,cb,cp)
         print("OSN03G2_COMPARISON",json.dumps(out,allow_nan=False))
         if out["status"]!="STATIC_VW_QUALIFIED":
             raise SystemExit(1)
