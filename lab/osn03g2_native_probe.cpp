@@ -4,6 +4,8 @@
 #include <OpenSim/Simulation/Model/PathActuator.h>
 #include <OpenSim/Simulation/Model/GeometryPath.h>
 #include <OpenSim/Simulation/Model/MovingPathPoint.h>
+#include <OpenSim/Common/Constant.h>
+#include <OpenSim/Common/LinearFunction.h>
 #include <OpenSim/Simulation/Wrap/PathWrapPoint.h>
 #include <OpenSim/Simulation/SimbodyEngine/Body.h>
 #include <OpenSim/Simulation/SimbodyEngine/PinJoint.h>
@@ -70,9 +72,6 @@ static Stencil stencil(double q,double lo,double hi,double h) {
     if(q+2*h<=hi) return {{{0,-3.},{1,4.},{2,-1.}}};
     if(q-2*h>=lo) return {{{0,3.},{-1,-4.},{-2,1.}}};
     throw std::runtime_error("INSUFFICIENT_RANGE");
-}
-static std::array<double,4> pose_map(const std::array<double,4>& q) {
-    return q;
 }
 static std::map<std::string,double> assign(Model& model,State& s,const std::array<double,4>& q) {
     const auto& cs=model.getCoordinateSet();
