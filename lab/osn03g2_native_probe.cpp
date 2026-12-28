@@ -320,7 +320,7 @@ static int run(const char* model_path,const char* rows_path) {
                     bool ok=true;for(int t=0;t<nt[ih][ax];++t)ok=ok&&topo_ok[ih][ax][t][mi];
                     topopass[ih]=ok;
                 }
-                rows<<paths/80<<' '<<mi<<' '<<ax<<' '<<topopass[0]<<' '<<topopass[1]<<' '
+                rows<<paths/320<<' '<<mi<<' '<<ax<<' '<<topopass[0]<<' '<<topopass[1]<<' '
                     <<api[mi][ax]<<' '<<fd[0]<<' '<<fd[1]<<' '<<vw[0]<<' '<<vw[1]<<'\n';
                 ++paths;
             }
