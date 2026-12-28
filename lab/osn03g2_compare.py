@@ -47,7 +47,7 @@ def variant(rows,cpp):
                 fd_minus_vw_h10=stats(fd_vw[1],ARM_TOL_MM),
                 fd_step_convergence=stats(conv_fd,CONV_TOL_MM),
                 vw_step_convergence=stats(conv_vw,CONV_TOL_MM),
-                topology_bad=topo,paths=len(rows),**cpp)
+                topology_bad=topo,paths=len(rows),**{k:v for k,v in cpp.items() if k not in ("topology_bad","paths")})
 
 def g1_baseline_ok(d):
     return (d.get("paths")==960 and d.get("wrap_points")==608 and d.get("wrap_over")==28
