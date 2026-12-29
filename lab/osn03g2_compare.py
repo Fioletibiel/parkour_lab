@@ -15,10 +15,10 @@ def one_json(path,prefix):
 def read_rows(path):
     out=[]
     for line in Path(path).read_text().splitlines():
-        p,m,a,t1,t2,api,fd1,fd2,vw1,vw2=line.split()
-        row=(int(p),int(m),int(a),int(t1),int(t2),*(float(v) for v in (api,fd1,fd2,vw1,vw2)))
-        if not all(math.isfinite(x) for x in row[5:]):raise ValueError("NONFINITE_ROW")
-        if row[0]<0 or row[0]>=12 or row[1]<0 or row[1]>=80 or row[2]<0 or row[2]>=4:
+        p,m,a,t1,t2,wraps,fmax,api,fd1,fd2,vw1,vw2=line.split()
+        row=(int(p),int(m),int(a),int(t1),int(t2),int(wraps),*(float(v) for v in (fmax,api,fd1,fd2,vw1,vw2)))
+        if not all(math.isfinite(x) for x in row[6:]):raise ValueError("NONFINITE_ROW")
+        if row[0]<0 or row[0]>=12 or row[1]<0 or row[1]>=80 or row[2]<0 or row[2]>=4 or row[5]<0 or row[6]<0:
             raise ValueError("ROW_DOMAIN")
         out.append(row)
     if len(out)!=3840 or len({r[:3] for r in out})!=3840:raise ValueError("ROW_CARDINALITY")
@@ -34,7 +34,7 @@ def variant(rows,cpp):
     api_fd=[[],[]];api_vw=[[],[]];fd_vw=[[],[]]
     conv_fd=[];conv_vw=[];topo=0
     for r in rows:
-        _,_,_,t1,t2,a,f1,f2,w1,w2=r
+        pose,muscle,axis,t1,t2,wraps,fmax,a,f1,f2,w1,w2=r
         topo+=int(not(t1 and t2))
         for i,(f,w) in enumerate(((f1,w1),(f2,w2))):
             api_fd[i].append(a-f);api_vw[i].append(a-w);fd_vw[i].append(f-w)
@@ -48,6 +48,25 @@ def variant(rows,cpp):
                 fd_step_convergence=stats(conv_fd,CONV_TOL_MM),
                 vw_step_convergence=stats(conv_vw,CONV_TOL_MM),
                 topology_bad=topo,paths=len(rows),**{k:v for k,v in cpp.items() if k not in ("topology_bad","paths")})
+
+def practical_impact(rows):
+    groups={}
+    for r in rows:
+        pose,muscle,axis,t1,t2,wraps,fmax,api,fd1,fd2,vw1,vw2=r
+        err=abs(api-fd1)
+        key=(axis,pose,"wrap" if wraps else "no_wrap")
+        g=groups.setdefault(key,{"n":0,"over_0_1mm":0,"max_abs_error_mm":0.0,
+                                 "max_torque_100N_Nm":0.0,"max_torque_fmax_Nm":0.0,
+                                 "sum_abs_torque_fmax_Nm":0.0})
+        torque100=err*100.0
+        torquemax=err*fmax
+        g["n"]+=1
+        g["over_0_1mm"]+=int(err*1000>0.1)
+        g["max_abs_error_mm"]=max(g["max_abs_error_mm"],err*1000)
+        g["max_torque_100N_Nm"]=max(g["max_torque_100N_Nm"],torque100)
+        g["max_torque_fmax_Nm"]=max(g["max_torque_fmax_Nm"],torquemax)
+        g["sum_abs_torque_fmax_Nm"]+=torquemax
+    return [{"axis":k[0],"pose":k[1],"class":k[2],**v} for k,v in sorted(groups.items())]
 
 def g1_baseline_ok(d):
     return (d.get("paths")==960 and d.get("wrap_points")==608 and d.get("wrap_over")==28
@@ -92,7 +111,7 @@ def assess(baseg1,patchg1,base_rows,patch_rows,base_cpp,patch_cpp):
     qualified=g1b and g1p and replay and structural and patched_pass(p)
     return dict(status="STATIC_VW_QUALIFIED" if qualified else "INCONCLUSIVE_OR_FAIL",
                 baseline_g1_replay=g1b,patched_g1_geometry=g1p,baseline_osn02_api_fd_replay=replay,structural_contract=structural,
-                patched_static_virtual_work_pass=patched_pass(p),baseline=b,patched=p,
+                patched_static_virtual_work_pass=patched_pass(p),baseline=b,patched=p,practical_impact=practical_impact(patch_rows),
                 geometry_qualified=g1p,api_fd_qualified=qualified,dynamic_go=False)
 
 if __name__=="__main__":
