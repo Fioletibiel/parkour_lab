@@ -327,6 +327,7 @@ static int run(const char* model_path,const char* rows_path) {
                     topopass[ih]=ok;
                 }
                 rows<<paths/320<<' '<<mi<<' '<<ax<<' '<<topopass[0]<<' '<<topopass[1]<<' '
+                    <<wrap_counts[mi]<<' '<<max_iso[mi]<<' '
                     <<api[mi][ax]<<' '<<fd[0]<<' '<<fd[1]<<' '<<vw[0]<<' '<<vw[1]<<'\n';
                 ++paths;
             }
