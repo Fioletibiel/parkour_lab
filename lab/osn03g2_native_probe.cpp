@@ -260,6 +260,8 @@ static int run(const char* model_path,const char* rows_path) {
         std::array<GeometryPath*,NM> gp{};
         std::array<uint64_t,NM> base_topo{};
         std::array<double,NM> base_length{};
+        std::array<int,NM> wrap_counts{};
+        std::array<double,NM> max_iso{};
         std::array<std::array<std::array<std::array<double,NM>,3>,4>,2> lens{};
         std::array<std::array<std::array<std::array<bool,NM>,3>,4>,2> topo_ok{};
         std::array<std::array<int,4>,2> nt{};
@@ -269,6 +271,10 @@ static int run(const char* model_path,const char* rows_path) {
             base_length[i]=checkedFiniteValue(gp[i]->getLength(s));
             require(base_length[i]>0,"BASE_LENGTH");
             base_topo[i]=topology(*gp[i],s);
+            const auto& basepts=gp[i]->getCurrentPath(s);
+            for(int j=0;j<basepts.getSize();++j)
+                if(dynamic_cast<const PathWrapPoint*>(basepts[j]))++wrap_counts[i];
+            max_iso[i]=checkedFiniteValue(muscles.get(i).getMaxIsometricForce());
         }
         for(int ih=0;ih<2;++ih) {
             const double h=ih==0?1e-6:1e-5;
